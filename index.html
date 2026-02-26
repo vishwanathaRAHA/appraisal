@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Analytics Suite</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+        /* ═══════════════════════════════════════════
+           RESET & VARIABLES
+           ═══════════════════════════════════════════ */
+        :root {
+            --bg: #050508;
+            --bg-elevated: #0a0a0f;
+            --bg-card: rgba(255,255,255,0.03);
+            --bg-card-hover: rgba(255,255,255,0.06);
+            --bg-glass: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1aa;
+            --text-tertiary: #52525b;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99,102,241,0.15);
+            --green: #22c55e;
+            --green-glow: rgba(34,197,94,0.15);
+            --red: #ef4444;
+            --red-glow: rgba(239,68,68,0.15);
+            --orange: #f59e0b;
+            --orange-glow: rgba(245,158,11,0.15);
+            --cyan: #06b6d4;
+            --purple: #a855f7;
+            --pink: #ec4899;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-full: 9999px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: auto; /* Lenis handles this */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: white;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* ═══════════════════════════════════════════
+           NOISE OVERLAY
+           ═══════════════════════════════════════════ */
+        .noise {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.015;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+        }
+
+        /* ═══════════════════════════════════════════
+           GRADIENT MESH BACKGROUND
+           ═══════════════════════════════════════════ */
+        .gradient-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            transition: all 2s ease;
+        }
+
+        .gradient-orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15), transparent 70%);
+            top: -200px; left: -100px;
+        }
+
+        .gradient-orb-2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(168,85,247,0.1), transparent 70%);
+            top: 50%; right: -150px;
+        }
+
+        .gradient-orb-3 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(6,182,212,0.08), transparent 70%);
+            bottom: -100px; left: 30%;
+        }
+
+        /* ═══════════════════════════════════════════
+           NAVIGATION
+           ═══════════════════════════════════════════ */
+        .nav {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            padding: 10px 16px;
+            background: rgba(5,5,8,0.6);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav.scrolled {
+            background: rgba(5,5,8,0.85);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .nav-logo {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 6px 14px;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo span {
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border);
+        }
+
+        .nav-link {
+            color: var(--text-tertiary);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.06);
+        }
+
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* ═══════════════════════════════════════════
+           PROGRESS
+           ═══════════════════════════════════════════ */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan), var(--purple));
+            z-index: 101;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* ═══════════════════════════════════════════
+           HERO
+           ═══════════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 120px 24px 80px;
+            overflow: hidden;
+        }
+
+        /* Grid dots background */
+        .hero-grid {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+        }
+
+        /* Beam lines */
+        .hero-beams {
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 1200px;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .beam {
+            position: absolute;
+            top: 0;
+            width: 1px;
+            height: 100%;
+            opacity: 0.06;
+        }
+
+        .beam:nth-child(1) { left: 20%; background: linear-gradient(180deg, transparent, var(--accent), transparent); }
+        .beam:nth-child(2) { left: 40%; background: linear-gradient(180deg, transparent, var(--cyan), transparent); }
+        .beam:nth-child(3) { left: 60%; background: linear-gradient(180deg, transparent, var(--purple), transparent); }
+        .beam:nth-child(4) { left: 80%; background: linear-gradient(180deg, transparent, var(--accent), transparent); }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px 6px 8px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-pill .pill-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+        }
+
+        .hero-title {
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .hero-title .gradient-word {
+            background: linear-gradient(135deg, var(--accent-light), var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% 200%;
+            animation: gradientShift 5s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-desc {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 560px;
+            margin: 0 auto 48px;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        /* Hero metric strip */
+        .hero-metrics {
+            display: flex;
+            gap: 1px;
+            background: var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .hero-metric {
+            flex: 1;
+            padding: 24px 20px;
+            background: var(--bg-elevated);
+            text-align: center;
+            transition: background 0.3s ease;
+            min-width: 140px;
+        }
+
+        .hero-metric:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .hero-metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 4px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .hero-metric:nth-child(1) .hero-metric-value { color: var(--accent-light); }
+        .hero-metric:nth-child(2) .hero-metric-value { color: var(--green); }
+        .hero-metric:nth-child(3) .hero-metric-value { color: var(--cyan); }
+        .hero-metric:nth-child(4) .hero-metric-value { color: var(--purple); }
+
+        .hero-metric-label {
+            font-size: 0.72rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        .scroll-cue {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-tertiary);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 48px;
+            background: linear-gradient(180deg, var(--accent), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; height: 48px; }
+            50% { opacity: 1; height: 64px; }
+        }
+
+        /* ═══════════════════════════════════════════
+           COMMON SECTION
+           ═══════════════════════════════════════════ */
+        .section {
+            padding: 120px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-light);
+            margin-bottom: 16px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .section-eyebrow .line {
+            width: 24px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        .section-heading {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 550px;
+            line-height: 1.7;
+            margin-bottom: 56px;
+        }
+
+        /* Divider */
+        .divider {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .divider-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        /* ═══════════════════════════════════════════
+           BENTO GRID — PROBLEM
+           ═══════════════════════════════════════════ */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .bento-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .bento-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+        }
+
+        .bento-card:hover::before { opacity: 1; }
+
+        .bento-icon {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .bento-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .bento-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Red accent for problem cards */
+        .bento-card.problem::before {
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+        }
+
+        .bento-card.problem {
+            border-color: rgba(239,68,68,0.08);
+        }
+
+        .bento-card.problem:hover {
+            border-color: rgba(239,68,68,0.2);
+            box-shadow: 0 8px 32px rgba(239,68,68,0.06);
+        }
+
+        .callout-banner {
+            margin-top: 24px;
+            padding: 16px 24px;
+            background: var(--red-glow);
+            border: 1px solid rgba(239,68,68,0.15);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            color: var(--red);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* ═══════════════════════════════════════════
+           COMPARISON TOGGLE
+           ═══════════════════════════════════════════ */
+        .toggle-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 48px;
+        }
+
+        .toggle-pill {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .toggle-btn {
+            padding: 10px 28px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: var(--text-tertiary);
+            font-family: inherit;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+        }
+
+        .toggle-panel {
+            display: none;
+            animation: fadeSlide 0.5s ease;
+        }
+
+        .toggle-panel.active { display: block; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Day timeline items */
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .timeline-entry {
+            display: grid;
+            grid-template-columns: 90px 1fr auto;
+            gap: 20px;
+            align-items: center;
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-entry:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .tl-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--accent-light);
+        }
+
+        .tl-content h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .tl-content p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .tl-tag {
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+        }
+
+        .tl-tag.bad { background: var(--red-glow); color: var(--red); }
+        .tl-tag.good { background: var(--green-glow); color: var(--green); }
+        .tl-tag.neutral { background: var(--accent-glow); color: var(--accent-light); }
+
+        .tl-total {
+            margin-top: 16px;
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .tl-total.bad-total {
+            background: var(--red-glow);
+            border: 1px solid rgba(239,68,68,0.15);
+            color: var(--red);
+        }
+
+        .tl-total.good-total {
+            background: var(--green-glow);
+            border: 1px solid rgba(34,197,94,0.15);
+            color: var(--green);
+        }
+
+        /* ═══════════════════════════════════════════
+           JOURNEY CARDS
+           ═══════════════════════════════════════════ */
+        .journey-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .journey-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .journey-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .journey-card .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .journey-card:nth-child(1) .step-num { background: var(--red-glow); color: var(--red); }
+        .journey-card:nth-child(2) .step-num { background: var(--orange-glow); color: var(--orange); }
+        .journey-card:nth-child(3) .step-num { background: var(--green-glow); color: var(--green); }
+        .journey-card:nth-child(4) .step-num { background: var(--accent-glow); color: var(--accent-light); }
+
+        .journey-card .step-icon {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .journey-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .journey-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Progress bar connecting journey cards */
+        .journey-progress {
+            margin-top: 24px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--bg-card);
+            overflow: hidden;
+        }
+
+        .journey-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--red), var(--orange), var(--green), var(--accent));
+            transition: width 2s ease;
+        }
+
+        .journey-progress-fill.animate { width: 100%; }
+
+        /* ═══════════════════════════════════════════
+           TRANSFORM VISUALIZATION
+           ═══════════════════════════════════════════ */
+        .transform-visual {
+            display: grid;
+            grid-template-columns: 1fr 80px 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .transform-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .panel-header .dot-group {
+            display: flex; gap: 5px;
+        }
+
+        .panel-header .dot-group span {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .panel-header .dot-group span:nth-child(1) { background: #ff5f56; }
+        .panel-header .dot-group span:nth-child(2) { background: #ffbd2e; }
+        .panel-header .dot-group span:nth-child(3) { background: #27ca40; }
+
+        .excel-grid {
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            overflow: hidden;
+            max-height: 320px;
+        }
+
+        .excel-grid-row {
+            display: grid;
+            grid-template-columns: 65px 75px 55px 65px 60px;
+            gap: 1px;
+            margin-bottom: 1px;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .excel-grid-row.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .excel-grid-row.header {
+            opacity: 1;
+            transform: none;
+        }
+
+        .excel-grid-cell {
+            padding: 6px 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.03);
+            color: var(--text-tertiary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .excel-grid-row.header .excel-grid-cell {
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        .transform-connector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .connector-arrow {
+            font-size: 1.5rem;
+            color: var(--accent);
+            animation: arrowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 0.4; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(6px); }
+        }
+
+        .connector-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+        }
+
+        /* Dashboard output panel */
+        .dash-output {
+            padding: 20px;
+        }
+
+        .dash-kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .dash-kpi {
+            padding: 14px 12px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dash-kpi.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .dash-kpi-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .dash-kpi-lbl {
+            font-size: 0.6rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .mini-bars {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 50px;
+            margin-top: 12px;
+        }
+
+        .mini-bar {
+            flex: 1;
+            border-radius: 3px 3px 0 0;
+            transition: height 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            height: 0;
+        }
+
+        .mini-bar.show { height: var(--h); }
+
+        .transform-caption {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .transform-caption strong { color: var(--accent-light); }
+
+        /* ═══════════════════════════════════════════
+           DASHBOARD SHOWCASE
+           ═══════════════════════════════════════════ */
+        .showcase-layout {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .showcase-layout.reverse {
+            grid-template-columns: 1fr 1.3fr;
+        }
+
+        .showcase-browser {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .browser-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+        }
+
+        .browser-dots {
+            display: flex; gap: 6px;
+        }
+
+        .browser-dots span {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+        }
+
+        .browser-dots span:nth-child(1) { background: #ff5f56; }
+        .browser-dots span:nth-child(2) { background: #ffbd2e; }
+        .browser-dots span:nth-child(3) { background: #27ca40; }
+
+        .browser-url {
+            flex: 1;
+            margin-left: 12px;
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-tertiary);
+        }
+
+        .browser-body {
+            padding: 20px;
+        }
+
+        .mock-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .mock-kpi {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .mock-kpi:hover { transform: scale(1.03); }
+
+        .mock-kpi-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 4px;
+        }
+
+        .mock-kpi-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .mock-chart-area {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .mock-chart-title {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .chart-bars { display: flex; flex-direction: column; gap: 8px; }
+
+        .chart-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-bar-label {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            width: 70px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .chart-bar-track {
+            flex: 1;
+            height: 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+        }
+
+        .chart-bar-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .mock-split-bar {
+            display: flex;
+            gap: 4px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .split-segment {
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Filter chips */
+        .mock-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .mock-chip {
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.68rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            color: var(--text-tertiary);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .mock-chip:hover, .mock-chip.active {
+            background: var(--accent-glow);
+            border-color: rgba(99,102,241,0.3);
+            color: var(--accent-light);
+        }
+
+        /* Showcase text side */
+        .showcase-info { }
+
+        .showcase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: var(--radius-full);
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-indigo {
+            background: var(--accent-glow);
+            color: var(--accent-light);
+        }
+
+        .badge-emerald {
+            background: var(--green-glow);
+            color: var(--green);
+        }
+
+        .showcase-info h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .showcase-info > p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .check-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .check-icon {
+            width: 20px; height: 20px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .check-indigo { background: var(--accent-glow); color: var(--accent-light); }
+        .check-emerald { background: var(--green-glow); color: var(--green); }
+
+        /* ═══════════════════════════════════════════
+           RIPPLE EFFECT
+           ═══════════════════════════════════════════ */
+        .ripple-flow {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .ripple-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 0;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ripple-step.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .ripple-marker {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .ripple-marker::after {
+            content: '';
+            position: absolute;
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            border: 1px solid;
+            opacity: 0;
+            animation: rippleRing 2.5s ease-out infinite;
+        }
+
+        @keyframes rippleRing {
+            0% { transform: scale(0.8); opacity: 0.4; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        .ripple-step:nth-child(1) .ripple-marker { background: var(--accent); }
+        .ripple-step:nth-child(1) .ripple-marker::after { border-color: var(--accent); }
+        .ripple-step:nth-child(3) .ripple-marker { background: var(--green); }
+        .ripple-step:nth-child(3) .ripple-marker::after { border-color: var(--green); }
+        .ripple-step:nth-child(5) .ripple-marker { background: var(--orange); }
+        .ripple-step:nth-child(5) .ripple-marker::after { border-color: var(--orange); }
+        .ripple-step:nth-child(7) .ripple-marker { background: var(--purple); }
+        .ripple-step:nth-child(7) .ripple-marker::after { border-color: var(--purple); }
+        .ripple-step:nth-child(9) .ripple-marker { background: var(--cyan); }
+        .ripple-step:nth-child(9) .ripple-marker::after { border-color: var(--cyan); }
+
+        .ripple-text h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .ripple-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .ripple-line {
+            width: 1px;
+            height: 24px;
+            margin-left: 20px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* ═══════════════════════════════════════════
+           NARRATIVE QUOTE
+           ═══════════════════════════════════════════ */
+        .narrative {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 24px;
+        }
+
+        .narrative-card {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 48px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .narrative-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--accent), var(--cyan));
+        }
+
+        .narrative-glyph {
+            font-size: 3rem;
+            flex-shrink: 0;
+            width: 80px; height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-glow);
+            border-radius: var(--radius);
+            border: 1px solid rgba(99,102,241,0.1);
+        }
+
+        .narrative-body blockquote {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            line-height: 1.8;
+            font-style: italic;
+            margin-bottom: 12px;
+        }
+
+        .narrative-body blockquote strong {
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        .narrative-body cite {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            font-style: normal;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ═══════════════════════════════════════════
+           IMPACT SECTION
+           ═══════════════════════════════════════════ */
+        .impact-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+
+        .impact-tile {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .impact-tile::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+        }
+
+        .impact-tile:nth-child(1)::after { background: var(--accent); }
+        .impact-tile:nth-child(2)::after { background: var(--green); }
+        .impact-tile:nth-child(3)::after { background: var(--orange); }
+        .impact-tile:nth-child(4)::after { background: var(--purple); }
+
+        .impact-tile:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-hover);
+        }
+
+        .impact-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 4px;
+        }
+
+        .impact-tile:nth-child(1) .impact-num { color: var(--accent-light); }
+        .impact-tile:nth-child(2) .impact-num { color: var(--green); }
+        .impact-tile:nth-child(3) .impact-num { color: var(--orange); }
+        .impact-tile:nth-child(4) .impact-num { color: var(--purple); }
+
+        .impact-lbl {
+            font-size: 0.72rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        /* Before/After Table */
+        .ba-table {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .ba-table-row {
+            display: grid;
+            grid-template-columns: 1.2fr 1.5fr 1.5fr;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+
+        .ba-table-row:last-child { border-bottom: none; }
+        .ba-table-row:not(.ba-table-head):hover { background: rgba(255,255,255,0.02); }
+
+        .ba-table-head {
+            background: rgba(99,102,241,0.06);
+        }
+
+        .ba-table-cell {
+            padding: 16px 20px;
+            font-size: 0.88rem;
+        }
+
+        .ba-table-head .ba-table-cell {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-light);
+        }
+
+        .ba-table-cell.scenario { color: var(--text-primary); font-weight: 600; }
+        .ba-table-cell.before { color: var(--red); font-size: 0.85rem; }
+        .ba-table-cell.after { color: var(--green); font-size: 0.85rem; }
+
+        /* ═══════════════════════════════════════════
+           COST SECTION
+           ═══════════════════════════════════════════ */
+        .cost-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .cost-alt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cost-alt-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+
+        .cost-alt-row:hover {
+            border-color: rgba(239,68,68,0.2);
+        }
+
+        .cost-alt-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+        }
+
+        .cost-alt-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--red);
+            font-size: 0.9rem;
+        }
+
+        .cost-hero-card {
+            background: var(--bg-card);
+            border: 2px solid var(--green);
+            border-radius: var(--radius);
+            padding: 48px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cost-hero-card::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: var(--radius);
+            padding: 2px;
+            background: linear-gradient(135deg, var(--green), var(--cyan));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.3;
+        }
+
+        .cost-hero-label {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .cost-hero-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--green);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .cost-hero-sub {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .cost-perks {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .cost-perk {
+            padding: 20px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .cost-perk:hover {
+            border-color: rgba(34,197,94,0.2);
+            transform: translateY(-3px);
+        }
+
+        .cost-perk-icon { font-size: 1.5rem; margin-bottom: 10px; }
+        .cost-perk h4 { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+        .cost-perk p { font-size: 0.75rem; color: var(--text-tertiary); }
+
+        /* ═══════════════════════════════════════════
+           TECH FLOW
+           ═══════════════════════════════════════════ */
+        .tech-pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tech-node {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            text-align: center;
+            width: 180px;
+            transition: all 0.3s ease;
+        }
+
+        .tech-node:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+
+        .tech-node-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin: 0 auto 12px;
+        }
+
+        .tech-node-icon { font-size: 1.5rem; margin-bottom: 8px; }
+        .tech-node h4 { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+        .tech-node p { font-size: 0.75rem; color: var(--text-tertiary); }
+
+        .tech-connector {
+            color: var(--text-tertiary);
+            font-size: 1.2rem;
+        }
+
+        /* ═══════════════════════════════════════════
+           CLOSING
+           ═══════════════════════════════════════════ */
+        .closing {
+            text-align: center;
+            padding: 120px 24px;
+            max-width: 750px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .closing-glyph {
+            font-size: 3rem;
+            margin-bottom: 24px;
+        }
+
+        .closing h2 {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .closing p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.9;
+            margin-bottom: 40px;
+        }
+
+        .closing p strong {
+            color: var(--accent-light);
+        }
+
+        .closing-card {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 20px 36px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .closing-card .cc-label {
+            font-size: 0.65rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .closing-card .cc-value {
+            font-size: 0.85rem;
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        /* ═══════════════════════════════════════════
+           FOOTER
+           ═══════════════════════════════════════════ */
+        .footer {
+            padding: 40px 24px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer p {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+        }
+
+        .footer strong { color: var(--accent-light); }
+
+        /* ═══════════════════════════════════════════
+           REVEAL ANIMATIONS
+           ═══════════════════════════════════════════ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-32px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-left.active { opacity: 1; transform: translateX(0); }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(32px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-right.active { opacity: 1; transform: translateX(0); }
+
+        /* Staggered children */
+        .stagger > * {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .stagger.active > *:nth-child(1) { transition-delay: 0s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(2) { transition-delay: 0.08s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(3) { transition-delay: 0.16s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(4) { transition-delay: 0.24s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(5) { transition-delay: 0.32s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(6) { transition-delay: 0.40s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(7) { transition-delay: 0.48s; opacity: 1; transform: translateY(0); }
+        .stagger.active > *:nth-child(8) { transition-delay: 0.56s; opacity: 1; transform: translateY(0); }
+
+        /* ═══════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            .bento-grid, .journey-grid, .impact-strip { grid-template-columns: repeat(2, 1fr); }
+            .showcase-layout, .showcase-layout.reverse { grid-template-columns: 1fr; }
+            .cost-grid { grid-template-columns: 1fr; }
+            .cost-perks { grid-template-columns: repeat(2, 1fr); }
+            .transform-visual { grid-template-columns: 1fr; }
+            .transform-connector {
+                flex-direction: row;
+                justify-content: center;
+            }
+            .connector-label { writing-mode: horizontal-tb; transform: none; }
+            .connector-arrow { transform: rotate(90deg); }
+        }
+
+        @media (max-width: 768px) {
+            .nav { padding: 8px 12px; top: 8px; }
+            .nav-link { display: none; }
+            .nav-divider { display: none; }
+            .hamburger-btn { display: block; }
+
+            .nav-link.mobile-show { display: block; }
+
+            .section { padding: 80px 20px; }
+            .bento-grid, .journey-grid { grid-template-columns: 1fr; }
+            .impact-strip { grid-template-columns: 1fr 1fr; }
+            .cost-perks { grid-template-columns: 1fr 1fr; }
+            .hero { padding: 100px 20px 60px; }
+            .hero-metrics { flex-direction: column; }
+            .hero-metric { min-width: unset; }
+
+            .timeline-entry { grid-template-columns: 1fr; gap: 8px; }
+            .tl-time { text-align: left; }
+
+            .ba-table-head { display: none; }
+            .ba-table-row { grid-template-columns: 1fr; }
+            .ba-table-cell.scenario {
+                background: rgba(255,255,255,0.02);
+                padding: 12px 20px 8px;
+                font-size: 0.82rem;
+            }
+
+            .tech-pipeline { flex-direction: column; }
+            .tech-connector { transform: rotate(90deg); }
+
+            .narrative-card { flex-direction: column; padding: 32px 24px; }
+
+            .mock-kpis { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .impact-strip { grid-template-columns: 1fr; }
+            .cost-perks { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+
+    <div class="gradient-bg">
+        <div class="gradient-orb gradient-orb-1"></div>
+        <div class="gradient-orb gradient-orb-2"></div>
+        <div class="gradient-orb gradient-orb-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- NAV -->
+    <nav class="nav" id="nav">
+        <a href="#" class="nav-logo">RA<span>HA</span></a>
+        <div class="nav-divider"></div>
+        <a href="#problem" class="nav-link">Problem</a>
+        <a href="#compare" class="nav-link">Compare</a>
+        <a href="#journey" class="nav-link">Journey</a>
+        <a href="#dashboards" class="nav-link">Dashboards</a>
+        <a href="#impact" class="nav-link">Impact</a>
+        <a href="#cost" class="nav-link">Zero Cost</a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu">☰</button>
+    </nav>
+
+    <!-- ═══════════ HERO ═══════════ -->
+    <section class="hero">
+        <div class="hero-grid"></div>
+        <div class="hero-beams">
+            <div class="beam"></div>
+            <div class="beam"></div>
+            <div class="beam"></div>
+            <div class="beam"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-pill">
+                <span class="pill-dot"></span>
+                Annual Appraisal — Major Work Items
+            </div>
+            <h1 class="hero-title">
+                Raw Data In.<br>
+                <span class="gradient-word">Intelligence Out.</span>
+            </h1>
+            <p class="hero-desc">
+                Built two client-facing analytics dashboards from scratch — replacing
+                hours of manual Excel work with one-click visual insights. At zero additional cost.
+            </p>
+            <div class="hero-metrics">
+                <div class="hero-metric">
+                    <div class="hero-metric-value" data-count="75" data-suffix="%">0%</div>
+                    <div class="hero-metric-label">Time Saved</div>
+                </div>
+                <div class="hero-metric">
+                    <div class="hero-metric-value" data-static="₹0">₹0</div>
+                    <div class="hero-metric-label">Tool Cost</div>
+                </div>
+                <div class="hero-metric">
+                    <div class="hero-metric-value" data-count="2" data-suffix="">0</div>
+                    <div class="hero-metric-label">Dashboards</div>
+                </div>
+                <div class="hero-metric">
+                    <div class="hero-metric-value" data-static="<1m">&lt;1m</div>
+                    <div class="hero-metric-label">Analysis Time</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-cue">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ NARRATIVE 1 ═══════════ -->
+    <div class="narrative reveal">
+        <div class="narrative-card">
+            <div class="narrative-glyph">🧠</div>
+            <div class="narrative-body">
+                <blockquote>When I joined, every claims report was a blank canvas — built from scratch using raw Excel dumps. No templates. No dashboards. No analytics layer. <strong>I didn't fill a role. I created the function.</strong></blockquote>
+                <cite>— The Starting Point</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ PROBLEM ═══════════ -->
+    <section class="section" id="problem">
+        <div class="section-eyebrow reveal"><span class="line"></span>01 — The Problem</div>
+        <h2 class="section-heading reveal">What existed before</h2>
+        <p class="section-desc reveal">No analytics layer. No dashboards. No templates. Just raw Excel and manual effort.</p>
+
+        <div class="bento-grid stagger">
+            <div class="bento-card problem">
+                <span class="bento-icon">📊</span>
+                <h3>200+ Rows of Raw Excel</h3>
+                <p>RMs and HRs received claim dumps with hundreds of rows. No structure, no visual context, no insight.</p>
+            </div>
+            <div class="bento-card problem">
+                <span class="bento-icon">⏱️</span>
+                <h3>1 Full Day Per Report</h3>
+                <p>Every analysis report took an entire working day — manually scrolling, filtering, calculating, formatting.</p>
+            </div>
+            <div class="bento-card problem">
+                <span class="bento-icon">🔍</span>
+                <h3>No Visual Intelligence</h3>
+                <p>Numbers in cells don't reveal trends. Decision-making was based on gut feel, not data.</p>
+            </div>
+            <div class="bento-card problem">
+                <span class="bento-icon">💼</span>
+                <h3>Unprepared Meetings</h3>
+                <p>RMs walked into client meetings with spreadsheets instead of stories. No insights, no edge.</p>
+            </div>
+        </div>
+
+        <div class="callout-banner reveal">
+            ⚡ Raw data is not insight. We were asking people to find a needle in a haystack — every single time.
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ DAY COMPARISON ═══════════ -->
+    <section class="section" id="compare">
+        <div class="section-eyebrow reveal"><span class="line"></span>02 — A Day Compared</div>
+        <h2 class="section-heading reveal">Same RM. Same client.<br>Completely different day.</h2>
+        <p class="section-desc reveal">Toggle between the old workflow and the new one.</p>
+
+        <div class="toggle-wrapper reveal">
+            <div class="toggle-pill">
+                <button class="toggle-btn active" data-panel="panel-before">❌ Before</button>
+                <button class="toggle-btn" data-panel="panel-after">✅ After</button>
+            </div>
+        </div>
+
+        <div id="panel-before" class="toggle-panel active">
+            <div class="timeline-list stagger">
+                <div class="timeline-entry">
+                    <span class="tl-time">9:00 AM</span>
+                    <div class="tl-content"><h4>📥 Download raw claims dump</h4><p>Open email, download Excel with 200+ rows of unstructured data</p></div>
+                    <span class="tl-tag bad">10 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">9:10 AM</span>
+                    <div class="tl-content"><h4>🧹 Clean & format data</h4><p>Remove duplicates, fix dates, standardize hospital names, separate claims</p></div>
+                    <span class="tl-tag bad">45 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">9:55 AM</span>
+                    <div class="tl-content"><h4>🔢 Manual calculations</h4><p>Build formulas for claim ratio, averages, disease totals. Error-prone.</p></div>
+                    <span class="tl-tag bad">60 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">10:55 AM</span>
+                    <div class="tl-content"><h4>📝 Write observations</h4><p>Manually interpret numbers, identify high-value claims, write recommendations</p></div>
+                    <span class="tl-tag bad">40 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">11:35 AM</span>
+                    <div class="tl-content"><h4>🎨 Format for presentation</h4><p>Add headers, colors, borders. Still looks like a spreadsheet.</p></div>
+                    <span class="tl-tag bad">30 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">12:05 PM</span>
+                    <div class="tl-content"><h4>🤦 Find error, redo</h4><p>Spot formula error in claim ratio. Recheck all formulas. Fix. Re-format.</p></div>
+                    <span class="tl-tag bad">25 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">12:30 PM</span>
+                    <div class="tl-content"><h4>📧 Email to client</h4><p>Send Excel file. Client calls: "What does row 147 mean?" — more time explaining.</p></div>
+                    <span class="tl-tag bad">Ongoing</span>
+                </div>
+            </div>
+            <div class="tl-total bad-total">⏰ Total: ~3.5 hours of manual work — for ONE client report</div>
+        </div>
+
+        <div id="panel-after" class="toggle-panel">
+            <div class="timeline-list stagger">
+                <div class="timeline-entry">
+                    <span class="tl-time">9:00 AM</span>
+                    <div class="tl-content"><h4>🌐 Open Dashboard</h4><p>Click link. Complete claims analysis loads instantly — visual, interactive, ready.</p></div>
+                    <span class="tl-tag good">5 sec</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">9:01 AM</span>
+                    <div class="tl-content"><h4>📊 Review key metrics</h4><p>Claim ratio, avg claim, top diseases, high-value claims — all in KPI cards.</p></div>
+                    <span class="tl-tag good">30 sec</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">9:02 AM</span>
+                    <div class="tl-content"><h4>🎯 Note talking points</h4><p>Insights section provides ready-to-present action items. No interpretation needed.</p></div>
+                    <span class="tl-tag good">1 min</span>
+                </div>
+                <div class="timeline-entry">
+                    <span class="tl-time">9:03 AM</span>
+                    <div class="tl-content"><h4>✅ Ready for meeting</h4><p>Walk in as a strategic advisor. Drill into any question in real time.</p></div>
+                    <span class="tl-tag good">Done</span>
+                </div>
+            </div>
+            <div class="tl-total good-total">⚡ Total: ~3 minutes — same insight, zero manual effort, zero errors</div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ NARRATIVE 2 ═══════════ -->
+    <div class="narrative reveal">
+        <div class="narrative-card">
+            <div class="narrative-glyph">🔄</div>
+            <div class="narrative-body">
+                <blockquote>I didn't speed up the existing process — <strong>I replaced it entirely</strong>. The old workflow: 7 steps, 3.5 hours. The new one: 3 steps, 3 minutes. That's not optimization. That's reinvention.</blockquote>
+                <cite>— On Building Systems vs Doing Tasks</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ JOURNEY ═══════════ -->
+    <section class="section" id="journey">
+        <div class="section-eyebrow reveal"><span class="line"></span>03 — The Journey</div>
+        <h2 class="section-heading reveal">From zero to fully operational</h2>
+        <p class="section-desc reveal">Step by step — how I built the analytics capability.</p>
+
+        <div class="journey-grid stagger">
+            <div class="journey-card">
+                <span class="step-num">01</span>
+                <span class="step-icon">📝</span>
+                <h3>Manual Reports</h3>
+                <p>Started by understanding raw data. Built analysis reports manually. Each took ~1 full day.</p>
+            </div>
+            <div class="journey-card">
+                <span class="step-num">02</span>
+                <span class="step-icon">📋</span>
+                <h3>Report Template</h3>
+                <p>Created reusable, standardized template. Time dropped to ~2 hours. Process became person-independent.</p>
+            </div>
+            <div class="journey-card">
+                <span class="step-num">03</span>
+                <span class="step-icon">📊</span>
+                <h3>Dashboards</h3>
+                <p>Built two web dashboards — Associate (RM) and Employee (HR) — for real-time visual analysis.</p>
+            </div>
+            <div class="journey-card">
+                <span class="step-num">04</span>
+                <span class="step-icon">🚀</span>
+                <h3>Client Feature</h3>
+                <p>Dashboards now pitched as value-added client feature — a competitive differentiator for the org.</p>
+            </div>
+        </div>
+
+        <div class="journey-progress reveal">
+            <div class="journey-progress-fill" id="journeyFill"></div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ TRANSFORMATION ═══════════ -->
+    <section class="section" id="transform">
+        <div class="section-eyebrow reveal"><span class="line"></span>04 — The Transformation</div>
+        <h2 class="section-heading reveal">200+ rows → one-glance dashboard</h2>
+        <p class="section-desc reveal">Watch raw Excel become visual intelligence.</p>
+
+        <div class="transform-visual reveal" id="transformVis">
+            <div class="transform-panel">
+                <div class="panel-header">
+                    <div class="dot-group"><span></span><span></span><span></span></div>
+                    Raw Claims Data
+                </div>
+                <div class="excel-grid" id="excelGrid">
+                    <div class="excel-grid-row header">
+                        <span class="excel-grid-cell">ClaimID</span>
+                        <span class="excel-grid-cell">Hospital</span>
+                        <span class="excel-grid-cell">Amount</span>
+                        <span class="excel-grid-cell">Disease</span>
+                        <span class="excel-grid-cell">Relation</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="transform-connector">
+                <span class="connector-arrow">→</span>
+                <span class="connector-label">Apps Script</span>
+            </div>
+
+            <div class="transform-panel">
+                <div class="panel-header">
+                    <div class="dot-group"><span></span><span></span><span></span></div>
+                    Dashboard Output
+                </div>
+                <div class="dash-output">
+                    <div class="dash-kpi-grid">
+                        <div class="dash-kpi" id="dk1" style="background: rgba(99,102,241,0.1);">
+                            <div class="dash-kpi-val" style="color: var(--accent-light);">78.5%</div>
+                            <div class="dash-kpi-lbl">Claim Ratio</div>
+                        </div>
+                        <div class="dash-kpi" id="dk2" style="background: rgba(34,197,94,0.1);">
+                            <div class="dash-kpi-val" style="color: var(--green);">₹32K</div>
+                            <div class="dash-kpi-lbl">Avg Claim</div>
+                        </div>
+                        <div class="dash-kpi" id="dk3" style="background: rgba(239,68,68,0.1);">
+                            <div class="dash-kpi-val" style="color: var(--red);">7</div>
+                            <div class="dash-kpi-lbl">High Value</div>
+                        </div>
+                        <div class="dash-kpi" id="dk4" style="background: rgba(245,158,11,0.1);">
+                            <div class="dash-kpi-val" style="color: var(--orange);">₹18.5L</div>
+                            <div class="dash-kpi-lbl">Total Paid</div>
+                        </div>
+                    </div>
+                    <div class="mini-bars" id="miniBars">
+                        <div class="mini-bar" style="--h:85%; background: linear-gradient(180deg, var(--red), rgba(239,68,68,0.3));"></div>
+                        <div class="mini-bar" style="--h:65%; background: linear-gradient(180deg, var(--orange), rgba(245,158,11,0.3));"></div>
+                        <div class="mini-bar" style="--h:50%; background: linear-gradient(180deg, var(--purple), rgba(168,85,247,0.3));"></div>
+                        <div class="mini-bar" style="--h:38%; background: linear-gradient(180deg, var(--accent), rgba(99,102,241,0.3));"></div>
+                        <div class="mini-bar" style="--h:28%; background: linear-gradient(180deg, var(--cyan), rgba(6,182,212,0.3));"></div>
+                        <div class="mini-bar" style="--h:18%; background: linear-gradient(180deg, var(--green), rgba(34,197,94,0.3));"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="transform-caption reveal">
+            <strong>200+ rows → 4 KPIs + interactive charts</strong> — under 1 second of processing.
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ DASHBOARD 1 — RM ═══════════ -->
+    <section class="section" id="dashboards">
+        <div class="section-eyebrow reveal"><span class="line"></span>05 — Dashboard 01</div>
+        <h2 class="section-heading reveal">Associate Dashboard</h2>
+        <p class="section-desc reveal">One-page policy performance for client meetings.</p>
+
+        <div class="showcase-layout">
+            <div class="showcase-browser reveal-left">
+                <div class="browser-toolbar">
+                    <div class="browser-dots"><span></span><span></span><span></span></div>
+                    <div class="browser-url">apps.google.com/associate-dashboard</div>
+                </div>
+                <div class="browser-body">
+                    <div class="mock-kpis">
+                        <div class="mock-kpi" style="background: rgba(99,102,241,0.12);">
+                            <div class="mock-kpi-label">Claim Ratio</div>
+                            <div class="mock-kpi-val" style="color: var(--accent-light);">78.5%</div>
+                        </div>
+                        <div class="mock-kpi" style="background: rgba(245,158,11,0.12);">
+                            <div class="mock-kpi-label">Avg Claim</div>
+                            <div class="mock-kpi-val" style="color: var(--orange);">₹32K</div>
+                        </div>
+                        <div class="mock-kpi" style="background: rgba(239,68,68,0.12);">
+                            <div class="mock-kpi-label">High Value</div>
+                            <div class="mock-kpi-val" style="color: var(--red);">7</div>
+                        </div>
+                    </div>
+                    <div class="mock-chart-area">
+                        <div class="mock-chart-title">Top Burn Diseases</div>
+                        <div class="chart-bars">
+                            <div class="chart-bar-row"><span class="chart-bar-label">Cardiac</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:85%; background: linear-gradient(90deg, var(--red), rgba(239,68,68,0.5));"><span class="chart-bar-val">₹4.2L</span></div></div></div>
+                            <div class="chart-bar-row"><span class="chart-bar-label">Ortho</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:65%; background: linear-gradient(90deg, var(--orange), rgba(245,158,11,0.5));"><span class="chart-bar-val">₹3.1L</span></div></div></div>
+                            <div class="chart-bar-row"><span class="chart-bar-label">Oncology</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:50%; background: linear-gradient(90deg, var(--purple), rgba(168,85,247,0.5));"><span class="chart-bar-val">₹2.4L</span></div></div></div>
+                            <div class="chart-bar-row"><span class="chart-bar-label">Diabetes</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:35%; background: linear-gradient(90deg, var(--accent), rgba(99,102,241,0.5));"><span class="chart-bar-val">₹1.6L</span></div></div></div>
+                        </div>
+                    </div>
+                    <div class="mock-chart-area">
+                        <div class="mock-chart-title">Employee vs Dependent</div>
+                        <div class="mock-split-bar">
+                            <div class="split-segment" style="flex:1; background: rgba(99,102,241,0.3); color: var(--accent-light);">Emp 42%</div>
+                            <div class="split-segment" style="flex:1.4; background: rgba(245,158,11,0.3); color: var(--orange);">Dep 58%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="showcase-info reveal-right">
+                <div class="showcase-badge badge-indigo">👤 For Relationship Managers</div>
+                <h3>Policy intelligence at a glance</h3>
+                <p>RMs open this before any client meeting. In under 60 seconds — complete, presentation-ready view.</p>
+                <ul class="check-list">
+                    <li><span class="check-icon check-indigo">✓</span><strong>Claim Ratio</strong> — sustainable or bleeding?</li>
+                    <li><span class="check-icon check-indigo">✓</span><strong>Average Claim</strong> — normal or abnormal?</li>
+                    <li><span class="check-icon check-indigo">✓</span><strong>Emp vs Dependent</strong> — who's the cost driver?</li>
+                    <li><span class="check-icon check-indigo">✓</span><strong>Top Burn Diseases</strong> — where to focus wellness</li>
+                    <li><span class="check-icon check-indigo">✓</span><strong>High-Value Claims</strong> — outliers skewing ratio</li>
+                    <li><span class="check-icon check-indigo">✓</span><strong>Recommendations</strong> — ready-to-present actions</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ DASHBOARD 2 — HR ═══════════ -->
+    <section class="section">
+        <div class="section-eyebrow reveal"><span class="line"></span>06 — Dashboard 02</div>
+        <h2 class="section-heading reveal">Employee Dashboard</h2>
+        <p class="section-desc reveal">Self-service claims intelligence for client HR teams.</p>
+
+        <div class="showcase-layout reverse">
+            <div class="showcase-info reveal-left">
+                <div class="showcase-badge badge-emerald">🏢 For Client HR Teams</div>
+                <h3>Self-serve claims control tower</h3>
+                <p>HRs no longer email the RM for every query. They explore their own data independently.</p>
+                <ul class="check-list">
+                    <li><span class="check-icon check-emerald">✓</span><strong>Paid & Outstanding</strong> — real spend + future liability</li>
+                    <li><span class="check-icon check-emerald">✓</span><strong>Claim & Payout Ratio</strong> — policy health</li>
+                    <li><span class="check-icon check-emerald">✓</span><strong>🏥 Hospital Filter</strong> — expensive patterns</li>
+                    <li><span class="check-icon check-emerald">✓</span><strong>👨‍👩‍👧‍👦 Relation Filter</strong> — Emp/Spouse/Child/Parent</li>
+                    <li><span class="check-icon check-emerald">✓</span><strong>🦠 Disease Filter</strong> — wellness targets</li>
+                    <li><span class="check-icon check-emerald">✓</span><strong>🔎 Claim ID Search</strong> — 2-second resolution</li>
+                </ul>
+            </div>
+
+            <div class="showcase-browser reveal-right">
+                <div class="browser-toolbar">
+                    <div class="browser-dots"><span></span><span></span><span></span></div>
+                    <div class="browser-url">apps.google.com/employee-dashboard</div>
+                </div>
+                <div class="browser-body">
+                    <div class="mock-kpis">
+                        <div class="mock-kpi" style="background: rgba(99,102,241,0.12);">
+                            <div class="mock-kpi-label">Paid Value</div>
+                            <div class="mock-kpi-val" style="color: var(--accent-light);">₹18.5L</div>
+                        </div>
+                        <div class="mock-kpi" style="background: rgba(245,158,11,0.12);">
+                            <div class="mock-kpi-label">Outstanding</div>
+                            <div class="mock-kpi-val" style="color: var(--orange);">₹3.2L</div>
+                        </div>
+                        <div class="mock-kpi" style="background: rgba(239,68,68,0.12);">
+                            <div class="mock-kpi-label">Claim Ratio</div>
+                            <div class="mock-kpi-val" style="color: var(--red);">82%</div>
+                        </div>
+                    </div>
+                    <div class="mock-filters" id="hrMockFilters">
+                        <button class="mock-chip active" data-hrf="hospital">🏥 Hospitals</button>
+                        <button class="mock-chip" data-hrf="relation">👨‍👩‍👧‍👦 Relations</button>
+                        <button class="mock-chip" data-hrf="disease">🦠 Diseases</button>
+                        <button class="mock-chip" data-hrf="search">🔎 Claim ID</button>
+                    </div>
+                    <div class="mock-chart-area">
+                        <div class="mock-chart-title" id="hrMockTitle">Hospital-wise Claims</div>
+                        <div class="chart-bars" id="hrMockBars">
+                            <div class="chart-bar-row"><span class="chart-bar-label">Apollo</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:90%; background: linear-gradient(90deg, var(--accent), rgba(99,102,241,0.4));"><span class="chart-bar-val">₹5.8L</span></div></div></div>
+                            <div class="chart-bar-row"><span class="chart-bar-label">Fortis</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:70%; background: linear-gradient(90deg, var(--green), rgba(34,197,94,0.4));"><span class="chart-bar-val">₹4.2L</span></div></div></div>
+                            <div class="chart-bar-row"><span class="chart-bar-label">Max</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:50%; background: linear-gradient(90deg, var(--orange), rgba(245,158,11,0.4));"><span class="chart-bar-val">₹2.9L</span></div></div></div>
+                            <div class="chart-bar-row"><span class="chart-bar-label">Medanta</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:35%; background: linear-gradient(90deg, var(--purple), rgba(168,85,247,0.4));"><span class="chart-bar-val">₹1.8L</span></div></div></div>
+                        </div>
+                    </div>
+                    <div class="mock-chart-area">
+                        <div class="mock-chart-title">Relation-wise Split</div>
+                        <div class="mock-split-bar">
+                            <div class="split-segment" style="flex:1; background: rgba(99,102,241,0.3); color: var(--accent-light);">Emp 35%</div>
+                            <div class="split-segment" style="flex:.8; background: rgba(34,197,94,0.3); color: var(--green);">Sp 25%</div>
+                            <div class="split-segment" style="flex:.5; background: rgba(245,158,11,0.3); color: var(--orange);">Ch 15%</div>
+                            <div class="split-segment" style="flex:.7; background: rgba(168,85,247,0.3); color: var(--purple);">Par 25%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ RIPPLE ═══════════ -->
+    <section class="section">
+        <div class="section-eyebrow reveal"><span class="line"></span>07 — The Ripple Effect</div>
+        <h2 class="section-heading reveal">One system → five outcomes</h2>
+        <p class="section-desc reveal">Building the analytics layer triggered a chain reaction across the organization.</p>
+
+        <div class="ripple-flow" id="rippleFlow">
+            <div class="ripple-step"><div class="ripple-marker">1</div><div class="ripple-text"><h4>Standardized Reports</h4><p>Templatized framework → any team member generates reports independently.</p></div></div>
+            <div class="ripple-line"></div>
+            <div class="ripple-step"><div class="ripple-marker">2</div><div class="ripple-text"><h4>RMs Became Advisors</h4><p>Dashboards handle the data work → RMs focus on insights & strategy.</p></div></div>
+            <div class="ripple-line"></div>
+            <div class="ripple-step"><div class="ripple-marker">3</div><div class="ripple-text"><h4>HR Self-Service</h4><p>Client HRs explore their own data → faster resolution, higher satisfaction.</p></div></div>
+            <div class="ripple-line"></div>
+            <div class="ripple-step"><div class="ripple-marker">4</div><div class="ripple-text"><h4>Dashboard → Sales Tool</h4><p>Now pitched to prospects as a differentiator → supports client acquisition.</p></div></div>
+            <div class="ripple-line"></div>
+            <div class="ripple-step"><div class="ripple-marker">5</div><div class="ripple-text"><h4>Data Culture Established</h4><p>Decisions grounded in data, not gut feel. A cultural shift I initiated.</p></div></div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ NARRATIVE 3 ═══════════ -->
+    <div class="narrative reveal">
+        <div class="narrative-card">
+            <div class="narrative-glyph">📐</div>
+            <div class="narrative-body">
+                <blockquote>A task needs you every time. A system runs without you. <strong>Everything I built is designed to scale independently</strong> — the templates, the dashboards, the workflows. That is the real deliverable.</blockquote>
+                <cite>— On Systems Thinking</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ IMPACT ═══════════ -->
+    <section class="section" id="impact">
+        <div class="section-eyebrow reveal"><span class="line"></span>08 — Measurable Impact</div>
+        <h2 class="section-heading reveal">Before vs After</h2>
+        <p class="section-desc reveal">Every metric quantified. Every improvement earned.</p>
+
+        <div class="impact-strip stagger">
+            <div class="impact-tile">
+                <div class="impact-num" data-count="75" data-suffix="%">0%</div>
+                <div class="impact-lbl">Report Time Cut</div>
+            </div>
+            <div class="impact-tile">
+                <div class="impact-num" data-static="<1m">&lt;1m</div>
+                <div class="impact-lbl">Dashboard Analysis</div>
+            </div>
+            <div class="impact-tile">
+                <div class="impact-num" data-static="₹0">₹0</div>
+                <div class="impact-lbl">Tool Cost</div>
+            </div>
+            <div class="impact-tile">
+                <div class="impact-num" data-count="100" data-suffix="%">0%</div>
+                <div class="impact-lbl">Built from Scratch</div>
+            </div>
+        </div>
+
+        <div class="ba-table reveal">
+            <div class="ba-table-row ba-table-head">
+                <div class="ba-table-cell">Scenario</div>
+                <div class="ba-table-cell">❌ Before</div>
+                <div class="ba-table-cell">✅ After</div>
+            </div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Analysis Report</div><div class="ba-table-cell before">~8 hours manual work</div><div class="ba-table-cell after">~2 hours with template</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Find Top Disease</div><div class="ba-table-cell before">Scroll 200+ rows, sort</div><div class="ba-table-cell after">One glance — ranked visually</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Check Claim Ratio</div><div class="ba-table-cell before">Manual formula</div><div class="ba-table-cell after">Live KPI card</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Emp vs Dependent</div><div class="ba-table-cell before">Filter, subtotal, compare</div><div class="ba-table-cell after">Split chart — instant</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">HR Claim Query</div><div class="ba-table-cell before">Email RM, wait hours</div><div class="ba-table-cell after">Search — 2 seconds</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Meeting Prep</div><div class="ba-table-cell before">30-60 min wrangling</div><div class="ba-table-cell after">Open dashboard — 30 sec</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Report Dependency</div><div class="ba-table-cell before">Single person</div><div class="ba-table-cell after">Anyone can generate</div></div>
+            <div class="ba-table-row"><div class="ba-table-cell scenario">Analytics Capability</div><div class="ba-table-cell before">Did not exist</div><div class="ba-table-cell after">Fully operational</div></div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ COST ═══════════ -->
+    <section class="section" id="cost">
+        <div class="section-eyebrow reveal"><span class="line"></span>09 — Cost Architecture</div>
+        <h2 class="section-heading reveal">Zero cost. By design.</h2>
+        <p class="section-desc reveal">A deliberate decision saving lakhs annually.</p>
+
+        <div class="cost-grid reveal">
+            <div class="cost-alt-list">
+                <h4 style="color: var(--text-secondary); margin-bottom: 8px; font-size: 0.9rem;">What alternatives cost:</h4>
+                <div class="cost-alt-row"><span class="cost-alt-name">Power BI Pro</span><span class="cost-alt-price">₹800–1K/user/mo</span></div>
+                <div class="cost-alt-row"><span class="cost-alt-name">Tableau Creator</span><span class="cost-alt-price">₹5,000+/user/mo</span></div>
+                <div class="cost-alt-row"><span class="cost-alt-name">Custom Web App</span><span class="cost-alt-price">₹2K–10K+/mo</span></div>
+                <div class="cost-alt-row"><span class="cost-alt-name">Looker + Cloud</span><span class="cost-alt-price">₹3,000+/mo</span></div>
+            </div>
+            <div class="cost-hero-card">
+                <div class="cost-hero-label">My Solution</div>
+                <div class="cost-hero-value">₹0</div>
+                <div class="cost-hero-sub">Google Apps Script · Existing Workspace</div>
+            </div>
+        </div>
+
+        <div class="cost-perks stagger" style="margin-top: 32px;">
+            <div class="cost-perk"><div class="cost-perk-icon">💰</div><h4>Zero Licensing</h4><p>No per-user fees ever</p></div>
+            <div class="cost-perk"><div class="cost-perk-icon">🖥️</div><h4>Zero Servers</h4><p>Google infrastructure</p></div>
+            <div class="cost-perk"><div class="cost-perk-icon">🔗</div><h4>No Vendor Lock</h4><p>Full in-house control</p></div>
+            <div class="cost-perk"><div class="cost-perk-icon">📈</div><h4>Scales Free</h4><p>10 clients or 100</p></div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ TECH ═══════════ -->
+    <section class="section">
+        <div class="section-eyebrow reveal"><span class="line"></span>10 — Architecture</div>
+        <h2 class="section-heading reveal">How it works</h2>
+        <p class="section-desc reveal">Four steps. Zero complexity.</p>
+
+        <div class="tech-pipeline reveal">
+            <div class="tech-node"><div class="tech-node-num">1</div><div class="tech-node-icon">📥</div><h4>Data In</h4><p>Claims Excel uploaded</p></div>
+            <span class="tech-connector">→</span>
+            <div class="tech-node"><div class="tech-node-num">2</div><div class="tech-node-icon">⚙️</div><h4>Process</h4><p>Apps Script computes</p></div>
+            <span class="tech-connector">→</span>
+            <div class="tech-node"><div class="tech-node-num">3</div><div class="tech-node-icon">📊</div><h4>Render</h4><p>Dashboard generates</p></div>
+            <span class="tech-connector">→</span>
+            <div class="tech-node"><div class="tech-node-num">4</div><div class="tech-node-icon">🌐</div><h4>Access</h4><p>URL — any device</p></div>
+        </div>
+    </section>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <!-- ═══════════ CLOSING ═══════════ -->
+    <section class="closing reveal">
+        <div class="closing-glyph">🏗️</div>
+        <h2>I didn't fill a role.<br>I created a function.</h2>
+        <p>
+            Every report generated, every dashboard opened, every data-driven client conversation — 
+            <strong>traces back to the systems I built</strong>.<br><br>
+            I identified gaps, designed solutions, built them end-to-end, and deployed them into active use. 
+            The analytics capability <strong>did not exist before I built it</strong>.
+        </p>
+        <div class="closing-card">
+            <span class="cc-label">Submitted As</span>
+            <span class="cc-value">Annexure to Section 5 — Major Work Items</span>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Built from scratch — every template, every dashboard, every line of code. <strong>Zero existed before.</strong></p>
+    </footer>
+
+    <!-- ═══════════ JAVASCRIPT ═══════════ -->
+    <script>
+        // ── Progress Bar ──────────────────────────
+        const progressBar = document.getElementById('progressBar');
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY;
+            const h = document.documentElement.scrollHeight - window.innerHeight;
+            progressBar.style.width = (s / h * 100) + '%';
+        });
+
+        // ── Nav scroll ────────────────────────────
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 60);
+        });
+
+        // ── Hamburger ─────────────────────────────
+        document.getElementById('hamburgerBtn').addEventListener('click', () => {
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('mobile-show'));
+        });
+
+        // Close on click
+        document.querySelectorAll('.nav-link').forEach(l => {
+            l.addEventListener('click', () => {
+                document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('mobile-show'));
+            });
+        });
+
+        // ── Reveal Observer ───────────────────────
+        const revealObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .stagger').forEach(el => revealObs.observe(el));
+
+        // ── Counter Animation ─────────────────────
+        function countUp(el, target, suffix) {
+            let current = 0;
+            const dur = 2000;
+            const steps = 60;
+            const inc = target / steps;
+            const interval = dur / steps;
+            const timer = setInterval(() => {
+                current += inc;
+                if (current >= target) {
+                    el.textContent = target + suffix;
+                    clearInterval(timer);
+                } else {
+                    el.textContent = Math.floor(current) + suffix;
+                }
+            }, interval);
+        }
+
+        const counterObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const t = e.target.getAttribute('data-count');
+                    const s = e.target.getAttribute('data-suffix') || '';
+                    if (t) countUp(e.target, parseInt(t), s);
+                    counterObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
+
+        // ── Toggle Panels ─────────────────────────
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.toggle-panel').forEach(p => p.classList.remove('active'));
+                const panel = document.getElementById(btn.getAttribute('data-panel'));
+                panel.classList.add('active');
+                // Re-trigger stagger
+                const stg = panel.querySelector('.stagger');
+                if (stg) {
+                    stg.classList.remove('active');
+                    void stg.offsetWidth;
+                    stg.classList.add('active');
+                }
+            });
+        });
+
+        // ── Excel Rows ────────────────────────────
+        const excelData = [
+            ['CLM-1001','Apollo','₹45K','Cardiac','Employee'],
+            ['CLM-1002','Fortis','₹22K','Ortho','Spouse'],
+            ['CLM-1003','Max','₹18K','Diabetes','Parent'],
+            ['CLM-1004','Apollo','₹95K','Oncology','Employee'],
+            ['CLM-1005','Medanta','₹31K','Cardiac','Child'],
+            ['CLM-1006','Fortis','₹12K','Fever','Spouse'],
+            ['CLM-1007','Max','₹67K','Ortho','Employee'],
+            ['CLM-1008','Apollo','₹28K','Diabetes','Parent'],
+            ['CLM-1009','Medanta','₹1.5L','Cardiac','Employee'],
+            ['CLM-1010','Fortis','₹8K','Fever','Child'],
+            ['CLM-1011','Apollo','₹42K','Oncology','Spouse'],
+            ['CLM-1012','Max','₹19K','Ortho','Parent'],
+        ];
+
+        const grid = document.getElementById('excelGrid');
+        excelData.forEach(row => {
+            const div = document.createElement('div');
+            div.className = 'excel-grid-row';
+            div.innerHTML = row.map(c => `<span class="excel-grid-cell">${c}</span>`).join('');
+            grid.appendChild(div);
+        });
+
+        // ── Transform Animation ───────────────────
+        const transObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const rows = document.querySelectorAll('.excel-grid-row:not(.header)');
+                    rows.forEach((r, i) => setTimeout(() => r.classList.add('visible'), i * 100));
+
+                    setTimeout(() => {
+                        document.querySelectorAll('.dash-kpi').forEach((k, i) =>
+                            setTimeout(() => k.classList.add('show'), i * 150));
+                    }, rows.length * 100 + 200);
+
+                    setTimeout(() => {
+                        document.querySelectorAll('.mini-bar').forEach((b, i) =>
+                            setTimeout(() => b.classList.add('show'), i * 80));
+                    }, rows.length * 100 + 900);
+
+                    transObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const tv = document.getElementById('transformVis');
+        if (tv) transObs.observe(tv);
+
+        // ── Journey Progress Bar ──────────────────
+        const jpObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    document.getElementById('journeyFill').classList.add('animate');
+                    jpObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const jf = document.getElementById('journeyFill');
+        if (jf) jpObs.observe(jf);
+
+        // ── Ripple Stagger ────────────────────────
+        const ripObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const items = e.target.querySelectorAll('.ripple-step');
+                    items.forEach((item, i) => setTimeout(() => item.classList.add('visible'), i * 250));
+                    ripObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.2 });
+
+        const rf = document.getElementById('rippleFlow');
+        if (rf) ripObs.observe(rf);
+
+        // ── Bar Animation ─────────────────────────
+        const barObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const fills = e.target.querySelectorAll('.chart-bar-fill');
+                    fills.forEach((f, i) => {
+                        const w = f.style.width;
+                        f.style.width = '0%';
+                        setTimeout(() => f.style.width = w, 150 + i * 120);
+                    });
+                    barObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.showcase-browser .chart-bars').forEach(c => barObs.observe(c));
+
+        // ── HR Filter Interaction ─────────────────
+        const hrFilterData = {
+            hospital: {
+                title: 'Hospital-wise Claims',
+                bars: [
+                    { l: 'Apollo', w: '90%', v: '₹5.8L', g: 'var(--accent)' },
+                    { l: 'Fortis', w: '70%', v: '₹4.2L', g: 'var(--green)' },
+                    { l: 'Max', w: '50%', v: '₹2.9L', g: 'var(--orange)' },
+                    { l: 'Medanta', w: '35%', v: '₹1.8L', g: 'var(--purple)' },
+                ]
+            },
+            relation: {
+                title: 'Relation-wise Claims',
+                bars: [
+                    { l: 'Employee', w: '75%', v: '₹6.5L', g: 'var(--accent)' },
+                    { l: 'Spouse', w: '55%', v: '₹4.6L', g: 'var(--green)' },
+                    { l: 'Parent', w: '45%', v: '₹4.1L', g: 'var(--purple)' },
+                    { l: 'Child', w: '25%', v: '₹2.1L', g: 'var(--orange)' },
+                ]
+            },
+            disease: {
+                title: 'Disease-wise Claims',
+                bars: [
+                    { l: 'Cardiac', w: '88%', v: '₹5.2L', g: 'var(--red)' },
+                    { l: 'Ortho', w: '62%', v: '₹3.6L', g: 'var(--orange)' },
+                    { l: 'Oncology', w: '48%', v: '₹2.8L', g: 'var(--purple)' },
+                    { l: 'Diabetes', w: '30%', v: '₹1.7L', g: 'var(--accent)' },
+                ]
+            },
+            search: {
+                title: 'Claim ID: CLM-2847',
+                bars: [
+                    { l: 'Result', w: '100%', v: '₹1.2L · Apollo · Cardiac · Paid', g: 'var(--green)' },
+                ]
+            },
+        };
+
+        document.querySelectorAll('#hrMockFilters .mock-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('#hrMockFilters .mock-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const key = chip.getAttribute('data-hrf');
+                const data = hrFilterData[key];
+                document.getElementById('hrMockTitle').textContent = data.title;
+                const container = document.getElementById('hrMockBars');
+                container.innerHTML = '';
+                data.bars.forEach((b, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'chart-bar-row';
+                    row.innerHTML = `<span class="chart-bar-label">${b.l}</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:0%; background: linear-gradient(90deg, ${b.g}, rgba(255,255,255,0.1));"><span class="chart-bar-val">${b.v}</span></div></div>`;
+                    container.appendChild(row);
+                    setTimeout(() => row.querySelector('.chart-bar-fill').style.width = b.w, 80 + i * 100);
+                });
+            });
+        });
+
+        // ── Gradient orb parallax ─────────────────
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY;
+            const orbs = document.querySelectorAll('.gradient-orb');
+            orbs.forEach((orb, i) => {
+                const speed = (i + 1) * 0.02;
+                orb.style.transform = `translateY(${s * speed}px)`;
+            });
+        });
+    </script>
+
+</body>
+</html>
